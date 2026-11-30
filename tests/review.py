@@ -38,14 +38,14 @@ async def run():
             await L.evaluate("p=>document.querySelector(`[data-g=\"arb\"][data-p=\"${p}\"]`).click()", kel[0].split(':')[0]); await pg.wait_for_timeout(1800)
             print("arbiter after Keleres request:", await A.evaluate("()=>[document.getElementById('gmPill')?.textContent, JSON.parse(localStorage.getItem('ti4-arbiter-cfg-v1')).D.fac]"))
             await A.evaluate("()=>document.querySelector('#gmPill button').click()"); await pg.wait_for_timeout(500)
-        # home + table with the evil name and keleres
+        # home + objectives screen with the evil name and keleres
         await L.evaluate("()=>document.querySelector('[data-act=home]').click()"); await pg.wait_for_timeout(1500)
         Hm=next(f for f in pg.frames if f.url.endswith('/home/'))
-        T=await ctx.new_page(); await T.goto("http://localhost:8765/table/"); await T.wait_for_timeout(1500)
+        T=await ctx.new_page(); await T.goto("http://localhost:8765/objectives/"); await T.wait_for_timeout(1500)
         xss=[await f.evaluate("()=>window.__xss||0") for f in pg.frames] + [await T.evaluate("()=>window.__xss||0")]
         print("script ran from a player name in frames:", xss)
         broken=await Hm.evaluate("()=>[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src.split('/').slice(-2).join('/'))")
-        print("home broken images:", broken, "| table broken:", await T.evaluate("()=>[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src.split('/').slice(-2).join('/'))"))
+        print("home broken images:", broken, "| objectives broken:", await T.evaluate("()=>[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.src.split('/').slice(-2).join('/'))"))
         sizes=await pg.evaluate("()=>Object.keys(localStorage).map(k=>[k,localStorage.getItem(k).length]).sort((a,b)=>b[1]-a[1])")
         print("storage:", sizes)
         print("third-party hosts:", sorted({r.split('/')[2] for r in reqs if 'localhost' not in r}))

@@ -253,8 +253,8 @@ footer b{color:var(--soft)}
   <section class="band" id="tools">
     <header><div><div class="eyebrow">Around the table</div><h2>Screens and settings</h2></div></header>
     <div class="tools">
-      <div class="tool"><h3>Table screen</h3><p>Open on a TV or second monitor. It shows the score track, round, speaker, objectives and laws, and updates live as the Ledger changes on this device.</p>
-        <div class="acts"><button class="btn sm" id="openTable">Open the table screen ↗</button><button class="btn sm ghost" id="openBattle">Battle display ↗</button></div></div>
+      <div class="tool"><h3>Objectives screen</h3><p>Open on a second TV or monitor. It shows the public objectives and who has scored them, the speaker, points, and laws in force, and updates live as the Ledger changes on this device.</p>
+        <div class="acts"><button class="btn sm" id="openTable">Open the objectives screen ↗</button><button class="btn sm ghost" id="openBattle">Battle display ↗</button></div></div>
       <div class="tool"><h3>Table options</h3><p>Shared by all three tools. You can also change them during setup or from Game setup in the Ledger.</p>
         <div class="chips" id="opts"></div></div>
       <div class="tool"><h3>Saved games</h3><p>Copy the whole game to move it to another device, or paste one in, including games from the old Claude version of the Ledger.</p>
@@ -381,7 +381,7 @@ footer b{color:var(--soft)}
   };
 
   /* ---- table tools ---- */
-  $('openTable').onclick = () => window.open('../table/', 'ti4gm-table');
+  $('openTable').onclick = () => window.open('../objectives/', 'ti4gm-objectives');
   $('openBattle').onclick = () => window.open('../arbiter/#display', 'ti4gm-battle');
   $('openSaves').onclick = () => ledger('menu');
   const OPTS = [['sound', 'Battle sound effects'], ['fast', 'Fast battle animations'], ['quick', 'Auto-advance rule tips'], ['motion', 'Animated agenda reveals']];

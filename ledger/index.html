@@ -702,7 +702,7 @@ textarea.inp{min-height:120px;font:400 13px var(--mono)}
     <button class="btn gm-only" data-act="council" title="Open the Galactic Council Chamber">Council</button>
     <button class="btn gm-only" data-act="battle" title="Open the Battle Arbiter">Battle</button>
     <button class="btn" data-act="undo" id="undoBtn">Undo<kbd>Z</kbd></button>
-    <button class="btn gm-only" data-act="home" title="Opening screen: season stats, table screen, saved games">Home</button>
+    <button class="btn gm-only" data-act="home" title="Opening screen: season stats, objectives screen, saved games">Home</button>
     <button class="btn" data-act="results">Results</button>
     <button class="btn" data-act="edit">Edit game<kbd>E</kbd></button>
     <button class="btn" data-act="menu">Game setup</button>
@@ -1001,7 +1001,7 @@ function gmBundle(){
 function gmUnbundle(b){
   for (const [k, key] of Object.entries(GM_KEYS)) if (b[k] != null) { try { localStorage.setItem(key, JSON.stringify(b[k])); } catch (e) {} }
 }
-/* what the TV table screen shows; written on every save */
+/* what the objectives screen (second TV) reads; written on every save */
 function publishBoard(){
   const last = (S.battles || []).slice(-1)[0];
   const b = {gid:S.gid, ts:Date.now(), round:S.round, goal:S.goal, phase:S.g?.phase || null, active:S.g?.active || null, speaker:S.g?.speaker || null, sample:!!S.sample,

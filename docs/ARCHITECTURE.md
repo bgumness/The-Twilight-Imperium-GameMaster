@@ -34,7 +34,8 @@ Things worth knowing:
 /                         GitHub Pages serves this folder as-is (no build step)
 ├─ index.html             Shell: the Ledger full-screen; Council and Arbiter slide up over it. About/notice   ✅
 ├─ home/                  Opening screen: explains the site, game in progress, season stats, table screen, options, saved games, credits   ✅
-├─ table/                 TV table screen (read-only; follows the game live on the same device)   ✅
+├─ objectives/            Objectives screen for a second TV (read-only; follows the game live on the same device)   ✅
+├─ table/                 Old address only: forwards to objectives/ (the table screen was replaced 2026-11-29)
 ├─ ledger/                Ledger module (index.html, scenes.js, scenes.css)   ✅ ported: shared art, real download
 ├─ council/               Council Chamber module   ✅ ported: players from the table, results to the Ledger
 ├─ arbiter/               Battle Arbiter module (also /arbiter/#display for the TV)   ✅ ported: roster from the table, battles from/to the Ledger
@@ -217,7 +218,7 @@ Known gaps:
 
 * **Opening screen (`home/`).** Shown when the site opens (the Ledger loads behind it). Explains the three
   tools, shows the game in progress with Continue / New game (or Start a game / Explore a sample game), and
-  holds what doesn't belong on the gameplay screen: season stats, the TV table screen and battle display,
+  holds what doesn't belong on the gameplay screen: season stats, the objectives screen (second TV) and battle display,
   table options, saved games, credits. The Ledger's Home button returns to it. `#game` opens straight into
   play. Requests to the Ledger go through `TI4.pending.set('ledger', {act})` so they work even while the
   Ledger is still loading.
@@ -229,7 +230,8 @@ Known gaps:
 * **Table screen (`table/`).** Reads `ti4gm:board` (published by the Ledger on every save: round, phase,
   active player, speaker, VP by type, revealed objectives with scorers, last battle) and `ti4gm:laws`
   (published by the Council). Updates live over the bus with a 5-second fallback poll; asks the browser to
-  keep the screen awake; scales the score lanes to fit up to 8 players.
+  keep the screen awake; scales the score lanes to fit up to 8 players. *Replaced on 2026-11-29 by the objectives
+  screen (section 14).*
 
 ## 12. Review fixes (2026-11-27)
 
@@ -262,3 +264,19 @@ Known gaps:
   sets `ti4gm:test`. Direct links to `/ledger/`, `/council/`, `/arbiter/` redirect into the full site (`#display`
   and `?solo` excepted). Esc closes the Council/Arbiter when none of their own windows is open. Browser tests live
   in `tests/` (`python tests/run_all.py`).
+
+## 14. Objectives screen replaces the table screen (2026-11-29)
+
+* **Why.** After the UX review: the game runs on a big TV for the group, and objectives should be up all the time
+  on a second screen, as the largest thing on it, so the main screen can stay on the next action.
+* **`objectives/`.** Opened from the opening screen ("Open the objectives screen"). Reads the Ledger save
+  (`ti4-objective-ledger-v1`: revealed publics with their round, slots, other points), `ti4gm:board` (players with
+  resolved faction ids, colours, totals; speaker) and `ti4gm:laws` (name, holder, effect text from the Council).
+  `objectives/data.js` is a copy of the Ledger's objective list (names and card text): regenerate it from the
+  Ledger's `OBJ` if objectives change.
+* **Layout.** Header: title, round and phase, point totals (leader in gold), speaker badge. Stage I and Stage II rows
+  of cards (name, text, who scored it), dashed slots for objectives not yet revealed, "New" on this round's reveals;
+  a row shrinks its text together until every card fits. Bottom: laws in force (name, holder, effect; with many
+  laws the text steps down, then names only, at a capped height) and other points. No secrets list.
+* **Updates.** Live over the bus and `storage` events, with a 4-second fallback; reloads itself when a new site
+  version takes over ("Update now" in the main window). `table/` now only forwards old bookmarks here.

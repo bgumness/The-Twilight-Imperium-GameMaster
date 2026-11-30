@@ -181,6 +181,8 @@ body:hover .fs{opacity:1}:fullscreen .fs{display:none}
 
   $('fs').onclick = () => document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
   async function wake() { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} }
+  /* when "Update now" is tapped in the main window, the new version takes over here too */
+  if ('serviceWorker' in navigator) { let had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) location.reload(); had = true; }); }
   wake(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
 })();
 </script>

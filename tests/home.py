@@ -35,12 +35,12 @@ async def run():
         await L.evaluate("()=>{const c=[...document.querySelectorAll('#awSrc [data-src]')].find(b=>/\\+1 VP/.test(b.textContent)); c.click();}"); await pg.wait_for_timeout(200)
         await L.evaluate("()=>document.querySelector('#awBody [data-aw-p]').click()"); await pg.wait_for_timeout(200)
         await L.evaluate("()=>{const g=document.getElementById('awGo'); if(!g.disabled) g.click()}"); await pg.wait_for_timeout(400)
-        # table screen in a second window
-        T=await ctx.new_page(); await T.goto("http://localhost:8765/table/"); await T.wait_for_timeout(1500)
-        print("4 table:", await T.evaluate("()=>[document.getElementById('rn').textContent, document.getElementById('ph').textContent, [...document.querySelectorAll('.lane')].map(l=>l.querySelector('b').textContent+':'+l.querySelector('.vp').firstChild.textContent).join(' '), document.getElementById('spk').innerText.replace(/\\n/g,' ')]"))
+        # objectives screen in a second window
+        T=await ctx.new_page(); await T.goto("http://localhost:8765/objectives/"); await T.wait_for_timeout(1500)
+        print("4 objectives:", await T.evaluate("()=>[document.getElementById('meta').textContent, [...document.querySelectorAll('.pt')].map(p=>p.title+':'+p.textContent).join(' '), document.getElementById('spk').innerText.replace(/\\n/g,' '), document.querySelectorAll('#r1 .card:not(.hid)').length+' stage I shown']"))
         await click('[data-g="goto"][data-ph="action"]'); await pg.wait_for_timeout(1200)
-        print("  table live after phase change:", await T.evaluate("()=>document.getElementById('ph').textContent"))
-        await T.screenshot(path=f"table-{W}.png")
+        print("  objectives live after phase change:", await T.evaluate("()=>document.getElementById('meta').textContent"))
+        await T.screenshot(path=f"objectives-{W}.png")
         # end the game -> season
         await click('[data-act="menu"]'); await pg.wait_for_timeout(300); await L.evaluate("()=>document.getElementById('mnEnd').click()"); await pg.wait_for_timeout(1200)
         seas=await pg.evaluate("()=>JSON.parse(localStorage.getItem('ti4gm:seasons'))")

@@ -3,12 +3,12 @@
    Every page of the site is served from one cached copy of one version, so the Ledger, Council and Arbiter
    always match and the site keeps working without a connection. A new version downloads in the background
    and waits; the site offers "Update now" and only switches when someone taps it (or every tab is closed). */
-const VERSION = '2026.11.28-174836d1';
+const VERSION = '2026.11.29-35346817';
 const CACHE = 'gamemaster-' + VERSION;
 const FILES = [
  "./",
  "home/",
- "table/",
+ "objectives/",
  "ledger/",
  "council/",
  "arbiter/",
@@ -89,6 +89,7 @@ const FILES = [
  "ledger/scenes.css",
  "ledger/scenes.js",
  "manifest.webmanifest",
+ "objectives/data.js",
  "shared/bus.js",
  "shared/factions.js",
  "shared/fonts/OFL.txt",

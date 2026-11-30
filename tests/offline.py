@@ -23,8 +23,8 @@ async def run():
         await fr('council').evaluate("()=>document.querySelector('#gmPill button').click()"); await pg.wait_for_timeout(900)
         await L.evaluate("()=>document.querySelector('[data-act=battle]').click()"); await pg.wait_for_timeout(2000)
         A = fr('arbiter'); print("  offline, Arbiter opens:", await A.evaluate("()=>document.title"), "| broken images:", await A.evaluate("()=>[...document.images].filter(i=>i.complete&&!i.naturalWidth).length"))
-        T = await ctx.new_page(); await T.goto("http://localhost:8765/table/"); await T.wait_for_timeout(1500)
-        print("  offline, table screen:", await T.evaluate("()=>document.title"))
+        T = await ctx.new_page(); await T.goto("http://localhost:8765/objectives/"); await T.wait_for_timeout(1500)
+        print("  offline, objectives screen:", await T.evaluate("()=>document.title"))
         await T.close(); await ctx.set_offline(False)
         # publish a "new version": the notice must appear, and nothing switches until Update now
         old = await pg.evaluate("()=>window.TI4_VERSION")

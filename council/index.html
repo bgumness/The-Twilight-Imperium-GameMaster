@@ -4284,7 +4284,7 @@ window.COUNCIL_CARDS = {
   var gmSpk = null;
   function gmPushVotes() {
     if (!GM || !state || !state.seats) return;
-    /* laws in force, for the table screen */
+    /* laws in force, for the objectives screen */
     try {
       var laws = JSON.stringify({ gid: state.gid, laws: state.laws.map(function (l) { return { id: l.id, name: byId[l.id] ? byId[l.id].n : l.id, holder: l.holder || null, round: l.round, text: l.text || '' }; }) });
       if (localStorage.getItem('ti4gm:laws') !== laws) { localStorage.setItem('ti4gm:laws', laws); TI4.emit('laws', {}); }

@@ -12,7 +12,7 @@ switches mid-game on its own.
 import hashlib, json, os, sys, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SERVED_DIRS = ['home', 'table', 'ledger', 'council', 'arbiter', 'shared', 'assets']
+SERVED_DIRS = ['home', 'objectives', 'ledger', 'council', 'arbiter', 'shared', 'assets']
 SERVED_FILES = ['index.html', 'manifest.webmanifest']
 SKIP_EXT = {'.md', '.py', '.txt.bak'}
 
@@ -41,7 +41,7 @@ def main():
             h.update(fh.read())
     version = datetime.date.today().strftime('%Y.%m.%d') + '-' + h.hexdigest()[:8]
     # folders are requested as "ledger/" etc.; cache them under that name too
-    urls = ['./'] + [d + '/' for d in ['home', 'table', 'ledger', 'council', 'arbiter']] + [f for f in fl if not f.endswith('/index.html') and f != 'index.html']
+    urls = ['./'] + [d + '/' for d in ['home', 'objectives', 'ledger', 'council', 'arbiter']] + [f for f in fl if not f.endswith('/index.html') and f != 'index.html']
     tpl = open(os.path.join(ROOT, 'tools', 'sw.template.js'), encoding='utf-8').read()
     sw = tpl.replace('__VERSION__', version).replace('__FILES__', json.dumps(urls, indent=1))
     with open(os.path.join(ROOT, 'sw.js'), 'w', encoding='utf-8', newline='\n') as fh:
