@@ -16,9 +16,15 @@ body{background:radial-gradient(55% 45% at 20% 0%,rgba(240,166,74,.10),transpare
 
 .top{display:flex;align-items:baseline;gap:calc(var(--u)*2.4)}
 .top h1{margin:0;font:700 calc(var(--u)*3.4)/1 var(--display);letter-spacing:.08em}
-.top .meta{font:500 calc(var(--u)*1.9) var(--body);color:var(--soft)}
+.ttl{flex:none;display:flex;flex-direction:column;gap:calc(var(--u)*.5)}
+.top .meta{font:500 calc(var(--u)*1.7) var(--body);color:var(--soft)}
 .top .meta b{color:var(--gold);font-weight:600}
-.top{align-items:center}.top .count{margin-left:auto;font:500 calc(var(--u)*1.7) var(--body);color:var(--dim)}
+.top{align-items:center}
+.pts{flex:1 1 auto;min-width:0;display:flex;justify-content:center;flex-wrap:nowrap;gap:calc(var(--u)*.5) calc(var(--u)*1.1)}
+.pt{display:flex;align-items:center;gap:calc(var(--u)*.45);font:700 calc(var(--u)*2.4)/1 var(--display)}
+.pt img{width:calc(var(--u)*2.9);height:calc(var(--u)*2.9);border-radius:50%;border:calc(var(--u)*.25) solid var(--pc);background:#0b1224;object-fit:contain;padding:calc(var(--u)*.3)}
+.pt.lead span{color:var(--gold)}
+.stage h2 .count{margin-left:auto;font:500 calc(var(--u)*1.7) var(--body);color:var(--dim)}
 
 .spk[hidden]{display:none}.spk{display:flex;align-items:center;gap:calc(var(--u)*1);padding:calc(var(--u)*.5) calc(var(--u)*1.4) calc(var(--u)*.5) calc(var(--u)*.6);border-radius:99px;border:calc(var(--u)*.15) solid rgba(232,195,106,.55);background:rgba(232,195,106,.09)}
 .spk img{width:calc(var(--u)*4.2);height:calc(var(--u)*4.2);border-radius:50%;border:calc(var(--u)*.25) solid var(--pc);background:#0b1224;object-fit:contain;padding:calc(var(--u)*.35)}
@@ -77,8 +83,8 @@ body:hover .fs{opacity:1}:fullscreen .fs{display:none}
 </head>
 <body>
 <div class="screen" id="screen" hidden>
-  <div class="top"><h1>OBJECTIVES</h1><span class="meta" id="meta"></span><span class="count" id="count"></span><div class="spk" id="spk"></div></div>
-  <section class="stage s1"><h2>STAGE I <span>1 point each</span></h2><div class="row" id="r1"></div></section>
+  <div class="top"><div class="ttl"><h1>OBJECTIVES</h1><span class="meta" id="meta"></span></div><div class="pts" id="pts"></div><div class="spk" id="spk"></div></div>
+  <section class="stage s1"><h2>STAGE I <span>1 point each</span><span class="count" id="count"></span></h2><div class="row" id="r1"></div></section>
   <section class="stage s2"><h2>STAGE II <span>2 points each</span></h2><div class="row" id="r2"></div></section>
   <div class="foot">
     <div class="box law"><h3>Laws in force</h3><div class="laws" id="laws"></div></div>
@@ -143,6 +149,9 @@ body:hover .fs{opacity:1}:fullscreen .fs{display:none}
     $('oth').innerHTML = oth.length ? oth.join('') : '<div class="none">None yet</div>';
     const L = read('ti4gm:laws'), laws = L && L.gid === S.gid ? L.laws || [] : [];
     $('laws').innerHTML = laws.length ? laws.map(l => `<div class="lw"><b>${esc(l.name)}${l.holder ? ` <i>· ${esc(l.holder)}</i>` : ''}</b>${l.text ? `<span>${esc(l.text)}</span>` : ''}</div>`).join('') : '<div class="none">No laws in force</div>';
+    const top = Math.max(0, ...b.players.map(p => p.total || 0));
+    $('pts').innerHTML = b.players.slice().sort((x, y) => (y.total || 0) - (x.total || 0)).map(p =>
+      `<span class="pt ${top > 0 && p.total === top ? 'lead' : ''}" style="--pc:${col(p.color)}" title="${esc(p.name)}"><img src="${em(p.faction)}" alt="${esc(p.name)}"><span>${p.total || 0}</span></span>`).join('');
     const sp = P[b.speaker];
     $('spk').hidden = !sp;
     $('spk').style.setProperty('--pc', sp ? col(sp.color) : '#888');
