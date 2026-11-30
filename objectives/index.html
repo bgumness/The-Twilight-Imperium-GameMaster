@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Objectives screen · GameMaster</title>
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+/* A second TV screen: the objectives, large, always up. Read-only; follows the Ledger on this device. */
+:root{--void:#02040a;--ink:#eef2fa;--soft:#c9d1e0;--dim:#8a94ab;--line:rgba(170,200,255,.14);--gold:#e8c36a;--s1:#f0a64a;--s2:#6fa8ff;--sec:#ff6d7a;--law:#c99bff;
+  --display:"Oxanium",system-ui,sans-serif;--body:"Barlow",system-ui,sans-serif;--u:min(1vw,1.78vh)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--void);color:var(--ink);font-family:var(--body);overflow:hidden}
+body{background:radial-gradient(55% 45% at 20% 0%,rgba(240,166,74,.10),transparent 70%),radial-gradient(55% 45% at 80% 100%,rgba(111,168,255,.12),transparent 70%),var(--void)}
+.screen{height:100%;display:grid;grid-template-rows:auto minmax(0,1.12fr) minmax(0,1fr) auto;gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.5) calc(var(--u)*2.6)}
+
+.top{display:flex;align-items:baseline;gap:calc(var(--u)*2.4)}
+.top h1{margin:0;font:700 calc(var(--u)*3.4)/1 var(--display);letter-spacing:.08em}
+.top .meta{font:500 calc(var(--u)*1.9) var(--body);color:var(--soft)}
+.top .meta b{color:var(--gold);font-weight:600}
+.top .count{margin-left:auto;font:500 calc(var(--u)*1.7) var(--body);color:var(--dim)}
+
+.stage{display:grid;grid-template-rows:auto minmax(0,1fr);gap:calc(var(--u)*.9);min-height:0}
+.stage h2{margin:0;display:flex;align-items:baseline;gap:calc(var(--u)*1.2);font:700 calc(var(--u)*2.2)/1 var(--display);letter-spacing:.08em;color:var(--c)}
+.stage h2 span{font:500 calc(var(--u)*1.6) var(--body);letter-spacing:0;color:var(--dim)}
+.s1{--c:var(--s1)}.s2{--c:var(--s2)}
+.row{display:grid;gap:calc(var(--u)*1.2);min-height:0}
+
+.card{position:relative;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:calc(var(--u)*.8);padding:calc(var(--u)*1.5) calc(var(--u)*1.5) calc(var(--u)*1.3);
+  border-radius:calc(var(--u)*1.4);border:calc(var(--u)*.18) solid color-mix(in srgb,var(--c) 60%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,rgba(10,15,30,.9)),rgba(6,9,18,.92));transition:box-shadow .6s}
+.card .nm{flex:none;font:700 calc(var(--u)*2.2*var(--k,1))/1.06 var(--display);letter-spacing:.02em;text-wrap:balance}
+.card .tx{flex:none;font:500 calc(var(--u)*1.6*var(--k,1))/1.28 var(--body);color:var(--soft)}
+.card .who{flex:none;margin-top:auto;padding-top:calc(var(--u)*.4);display:flex;flex-wrap:wrap;gap:calc(var(--u)*.5) calc(var(--u)*.9)}
+.chip{display:flex;align-items:center;gap:calc(var(--u)*.5);font:600 calc(var(--u)*1.5) var(--body)}
+.chip img{width:calc(var(--u)*3);height:calc(var(--u)*3);border-radius:50%;border:calc(var(--u)*.22) solid var(--pc);background:#0b1224;object-fit:contain;padding:calc(var(--u)*.3)}
+.card .chip{font-size:calc(var(--u)*1.5*var(--k,1))}.card .chip img{width:calc(var(--u)*3*var(--k,1));height:calc(var(--u)*3*var(--k,1))}
+.card .who.many{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--u)*.4) calc(var(--u)*.6)}
+.card .who.lots .chip{font-size:0;gap:0}.card .who.lots{display:flex}
+.card .nobody{flex:none;margin-top:auto;font:500 calc(var(--u)*1.5) var(--body);color:var(--dim)}
+.card .new{display:inline-block;vertical-align:middle;margin-left:calc(var(--u)*.4);font:700 calc(var(--u)*1.05) var(--display);letter-spacing:.12em;text-transform:uppercase;color:#04060c;background:var(--c);padding:calc(var(--u)*.25) calc(var(--u)*.6);border-radius:99px;white-space:nowrap}
+.card.isnew{box-shadow:0 0 calc(var(--u)*2.4) color-mix(in srgb,var(--c) 45%,transparent)}
+.card.hid{border-style:dashed;border-color:color-mix(in srgb,var(--c) 35%,transparent);background:rgba(8,12,24,.5);align-items:center;justify-content:center;text-align:center}
+.card.hid b{font:600 calc(var(--u)*1.8) var(--display);letter-spacing:.06em;color:var(--dim)}
+.card.hid span{font:500 calc(var(--u)*1.35) var(--body);color:var(--dim);opacity:.8}
+
+.foot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--u)*1.2)}
+.box{border:1px solid var(--line);border-radius:calc(var(--u)*1.1);background:rgba(8,12,24,.75);padding:calc(var(--u)*.8) calc(var(--u)*1.2);max-height:calc(var(--u)*9);overflow:hidden}
+.box h3{margin:0 0 calc(var(--u)*.5);font:700 calc(var(--u)*1.3) var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+.box.sec{--c:var(--sec)}.box.oth{--c:var(--gold)}.box.law{--c:var(--law)}.box.vp{--c:var(--soft)}
+.ln{display:flex;align-items:center;gap:calc(var(--u)*.6);font:500 calc(var(--u)*1.45)/1.25 var(--body);color:var(--soft);margin-bottom:calc(var(--u)*.3)}
+.ln span{min-width:0}
+.ln b{color:var(--ink);font-weight:600}
+.ln img{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);flex:none;border-radius:50%;border:calc(var(--u)*.18) solid var(--pc);background:#0b1224;object-fit:contain;padding:calc(var(--u)*.2)}
+.none{font:500 calc(var(--u)*1.4) var(--body);color:var(--dim)}
+.scores{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.5) calc(var(--u)*1.2)}
+.scores .chip{font:700 calc(var(--u)*1.9) var(--display)}
+.scores .chip img{width:calc(var(--u)*2.6);height:calc(var(--u)*2.6)}
+
+.wait[hidden],.screen[hidden]{display:none!important}
+.wait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+.wait b{display:block;font:700 calc(var(--u)*3) var(--display);letter-spacing:.16em;margin-bottom:12px}
+.wait p{color:var(--soft);font-size:calc(var(--u)*1.8);max-width:36em;margin:0 auto}
+.fs{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:rgba(10,15,30,.85);color:var(--soft);font:600 14px var(--display);letter-spacing:.1em;cursor:pointer;opacity:.0;transition:opacity .3s}
+body:hover .fs{opacity:1}:fullscreen .fs{display:none}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="screen" id="screen" hidden>
+  <div class="top"><h1>OBJECTIVES</h1><span class="meta" id="meta"></span><span class="count" id="count"></span></div>
+  <section class="stage s1"><h2>STAGE I <span>1 point each</span></h2><div class="row" id="r1"></div></section>
+  <section class="stage s2"><h2>STAGE II <span>2 points each</span></h2><div class="row" id="r2"></div></section>
+  <div class="foot">
+    <div class="box sec"><h3>Secrets scored</h3><div id="sec"></div></div>
+    <div class="box oth"><h3>Other points</h3><div id="oth"></div></div>
+    <div class="box law"><h3>Laws in force</h3><div id="laws"></div></div>
+    <div class="box vp"><h3 id="vph">Points</h3><div class="scores" id="vp"></div></div>
+  </div>
+</div>
+<div class="wait" id="wait"><div><b>Waiting for the game</b><p>Put this window on the second TV. It follows the game running in the Ledger on this computer, and updates by itself as objectives are revealed and scored.</p></div></div>
+<button class="fs" id="fs">Full screen</button>
+
+<script src="../shared/factions.js"></script>
+<script src="../shared/bus.js"></script>
+<script src="../shared/table.js"></script>
+<script src="data.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const OBJ = window.TI4_OBJ || {};
+  const em = fid => { const f = TI4.faction(fid); return f && f.art.emblem ? '../' + f.art.emblem : ''; };
+  const col = c => TI4.COLORS[c] || '#888';
+  const PHN = { strategy: 'Strategy phase', action: 'Action phase', status: 'Status phase', agenda: 'Agenda phase' };
+  const ROMAN = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n] || String(n);
+
+  let last = '';
+  function draw() {
+    const S = read('ti4-objective-ledger-v1'), b = read('ti4gm:board');
+    const ok = S && b && S.gid && S.gid === b.gid && b.players && b.players.length;
+    $('screen').hidden = !ok; $('wait').hidden = !!ok;
+    if (!ok) return;
+    const key = JSON.stringify([S.publics, S.secrets, S.extras, S.round, S.g && S.g.phase, b.players, read('ti4gm:laws')]);
+    if (key === last) return; last = key;
+
+    const P = Object.fromEntries(b.players.map(p => [p.id, p]));
+    const chip = (pid, big) => { const p = P[pid]; return p ? `<span class="chip" style="--pc:${col(p.color)}"><img src="${em(p.faction)}" alt="">${esc(p.name)}</span>` : ''; };
+    const line = (pid, text) => { const p = P[pid]; return `<div class="ln" style="--pc:${p ? col(p.color) : '#888'}">${p ? `<img src="${em(p.faction)}" alt="">` : ''}<span>${p ? `<b>${esc(p.name)}</b> ` : ''}${esc(text)}</span></div>`; };
+
+    const phase = S.g && S.g.phase;
+    $('meta').innerHTML = `Round <b>${ROMAN(S.round)}</b>${phase ? ' · ' + esc(PHN[phase] || '') : ''}${S.sample ? ' · sample game' : ''}`;
+
+    const card = (o, stage) => {
+      const d = OBJ[o.id] || { n: o.id, d: '' };
+      const fresh = o.round === S.round && S.round > 0;
+      return `<div class="card ${fresh ? 'isnew' : ''}">
+        <div class="nm">${esc(d.n)}${fresh ? ' <span class="new">New</span>' : ''}</div><div class="tx">${esc(d.d)}</div>
+        ${o.by.length ? `<div class="who ${o.by.length > 4 ? 'lots' : o.by.length > 2 ? 'many' : ''}">${o.by.map(id => chip(id)).join('')}</div>` : '<div class="nobody">Not scored yet</div>'}</div>`;
+    };
+    const hidden = stage => `<div class="card hid"><b>Not revealed</b><span>${stage === 1 ? 'Stage I' : 'Stage II'}</span></div>`;
+    const fill = (id, stage, slots) => {
+      const list = S.publics.filter(o => o.stage === stage);
+      const n = Math.max(slots || 5, list.length);
+      $(id).style.gridTemplateColumns = `repeat(${n},minmax(0,1fr))`;
+      $(id).innerHTML = list.map(o => card(o, stage)).join('') + Array.from({ length: n - list.length }, () => hidden(stage)).join('');
+      return list.length;
+    };
+    const n1 = fill('r1', 1, S.slots1), n2 = fill('r2', 2, S.slots2);
+    // until Stage II starts, its empty row stays short so Stage I gets the room
+    $('screen').style.gridTemplateRows = `auto minmax(0,${n2 ? 1 : 1.9}fr) minmax(0,1fr) auto`;
+    $('count').textContent = `${n1 + n2} of ${Math.max(S.slots1 || 5, n1) + Math.max(S.slots2 || 5, n2)} revealed`;
+
+    // secrets: scored privately, plus any made public
+    const sec = (S.secrets || []).map(x => line(x.pid, (OBJ[x.id] || {}).n || 'Secret objective'));
+    S.publics.filter(o => o.stage === 'S').forEach(o => o.by.forEach(pid => sec.push(line(pid, ((OBJ[o.id] || {}).n || 'Secret') + ' (public)'))));
+    $('sec').innerHTML = sec.length ? sec.join('') : '<div class="none">None yet</div>';
+    const oth = (S.extras || []).map(x => line(x.pid, (x.label || 'Point') + (x.pts && x.pts !== 1 ? ` (${x.pts})` : '')));
+    $('oth').innerHTML = oth.length ? oth.join('') : '<div class="none">None yet</div>';
+    const L = read('ti4gm:laws'), laws = L && L.gid === S.gid ? L.laws || [] : [];
+    $('laws').innerHTML = laws.length ? laws.map(l => `<div class="ln"><b>${esc(l.name)}</b>${l.holder ? `<span>· ${esc(l.holder)}</span>` : ''}</div>`).join('') : '<div class="none">No laws in force</div>';
+    $('vph').textContent = `Points · first to ${S.goal || 10}`;
+    $('vp').innerHTML = b.players.slice().sort((x, y) => y.total - x.total).map(p => `<span class="chip" style="--pc:${col(p.color)}"><img src="${em(p.faction)}" alt="${esc(p.name)}">${p.total}</span>`).join('');
+    fit();
+  }
+
+  /* a card with a lot on it (long text, many scorers) steps its text down until everything shows */
+  function fit() {
+    // each row shrinks its text together, a little at a time, until every card shows everything
+    ['r1', 'r2'].forEach(id => {
+      const row = $(id), cards = [...row.querySelectorAll('.card:not(.hid)')];
+      let k = 1; row.style.setProperty('--k', k);
+      while (k > .6 && cards.some(c => c.scrollHeight > c.clientHeight + 1)) { k = +(k - .05).toFixed(2); row.style.setProperty('--k', k); }
+    });
+  }
+  addEventListener('resize', () => { last = ''; draw(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { last = ''; draw(); });
+  ['board', 'table', 'laws'].forEach(e => TI4.on(e, draw));
+  addEventListener('storage', e => { if (!e.key || e.key.startsWith('ti4gm:') || e.key === 'ti4-objective-ledger-v1') draw(); });
+  setInterval(draw, 4000);
+  draw();
+
+  $('fs').onclick = () => document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+  async function wake() { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} }
+  wake(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+})();
+</script>
+</body>
+</html>
